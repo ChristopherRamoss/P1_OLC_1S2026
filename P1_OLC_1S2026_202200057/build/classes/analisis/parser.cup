@@ -1,0 +1,32 @@
+package analisis;
+
+import java_cup.runtime.Symbol;
+
+terminal DATABASE, TABLE, INT, STRING;
+terminal LLAVE_A, LLAVE_C, DOS_PUNTOS, PUNTO_COMA;
+terminal ID, NUM;
+terminal ERROR;
+
+non terminal inicio, database, tablas, tabla, campos, campo, tipo;
+
+start with inicio;
+
+inicio ::= database ;
+
+database ::= DATABASE tablas ;
+
+tablas ::= tabla tablas
+          | tabla
+          ;
+
+tabla ::= TABLE ID LLAVE_A campos LLAVE_C ;
+
+campos ::= campo campos
+          | campo
+          ;
+
+campo ::= ID DOS_PUNTOS tipo PUNTO_COMA ;
+
+tipo ::= INT
+        | STRING
+        ;
