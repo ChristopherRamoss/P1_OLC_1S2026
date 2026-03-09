@@ -12,19 +12,36 @@ JFLEX   java -jar C:\jflex-full-1.9.1.jar analisis\Lexer.jflex
 
 
 
-
-
 database universidad {
     store at "universidad.json"
 }
 
+use univer$dad;
+
 table estudiantes {
     id: int;
     nombre: string;
-    edad: int;
+    edad: ent; 
+}
+
+table cursos {
+    codigo: string;
+    nombre: string;
+    creditos: 1nT;    
 }
 
 read estudiantes {
     fields: nombre, edad;
-    filter: edad > 20;
+    filter: edad > 20 & nombre == "Luis"    
+};
+
+add estudiantes {
+    id: 1,
+    nombre: "Luis,
+    edad: 22
+};   // ERROR: cadena sin cerrar (falta ")
+
+update estudiantes {
+    set: edad = 23;
+    filter: id = 1;       
 };

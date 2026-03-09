@@ -25,7 +25,32 @@ public class CompiladorELIUI extends javax.swing.JFrame {
     public CompiladorELIUI() {
         initComponents();
     }
+// Variables globales
+private List<TokenInfo> tablaTokens = new ArrayList<>();
+private List<ErrorInfo> tablaErrores = new ArrayList<>();
 
+// Clases auxiliares para reportes
+public static class TokenInfo {
+    public String lexema, tipo;
+    public int linea, columna;
+    public TokenInfo(String lexema, String tipo, int linea, int columna) {
+        this.lexema = lexema;
+        this.tipo = tipo;
+        this.linea = linea;
+        this.columna = columna;
+    }
+}
+
+public static class ErrorInfo {
+    public String tipo, descripcion;
+    public int linea, columna;
+    public ErrorInfo(String tipo, String descripcion, int linea, int columna) {
+        this.tipo = tipo;
+        this.descripcion = descripcion;
+        this.linea = linea;
+        this.columna = columna;
+    }
+}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -45,6 +70,7 @@ public class CompiladorELIUI extends javax.swing.JFrame {
         javax.swing.JButton AbrirArchivo = new javax.swing.JButton();
         Nuevo = new javax.swing.JButton();
         Guardar = new javax.swing.JButton();
+        btnReportes = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setBackground(new java.awt.Color(204, 204, 204));
@@ -92,6 +118,13 @@ public class CompiladorELIUI extends javax.swing.JFrame {
             }
         });
 
+        btnReportes.setText("Reportes");
+        btnReportes.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnReportesActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -110,8 +143,10 @@ public class CompiladorELIUI extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 367, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(259, 259, 259)))
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(btnReportes, javax.swing.GroupLayout.PREFERRED_SIZE, 136, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(218, 218, 218)))
                 .addContainerGap())
             .addGroup(layout.createSequentialGroup()
                 .addComponent(AbrirArchivo, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -127,7 +162,8 @@ public class CompiladorELIUI extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(AbrirArchivo, javax.swing.GroupLayout.DEFAULT_SIZE, 29, Short.MAX_VALUE)
                     .addComponent(Nuevo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(Guardar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(Guardar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnReportes, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(38, 38, 38)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel2)
@@ -144,55 +180,53 @@ public class CompiladorELIUI extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void AnalizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_AnalizarActionPerformed
-            String codigo = txtCodigo.getText();
-    StringBuilder resultado = new StringBuilder();
+        // Limpia las listas antes de analizar
+        tablaTokens.clear();
+        tablaErrores.clear();
 
-    // Reportes léxicos
-    List<String> erroresLex = new ArrayList<>();
-    List<String> tablaTokens = new ArrayList<>();
+        String codigo = txtCodigo.getText();
+        StringBuilder resultado = new StringBuilder();
 
-    try {
-        analisis.Lexer lexer = new analisis.Lexer(new java.io.StringReader(codigo));
-        java_cup.runtime.Symbol tok;
-        while ((tok = lexer.next_token()).sym != analisis.sym.EOF) {
-            String tokenName = analisis.sym.terminalNames[tok.sym];
-            String tokenValue = tok.value != null ? tok.value.toString() : "";
-            int linea = tok.left;
-            int columna = tok.right;
-            tablaTokens.add("TOKEN: " + tokenName + " | Valor: " + tokenValue +
-                " | Línea: " + linea + " | Columna: " + columna);
-
-            // Detectar error léxico
-            if (tokenName.equals("ERROR")) {
-                erroresLex.add("Tipo: LÉXICO | Descripción: " + tokenValue +
-                    " | Línea: " + linea + " | Columna: " + columna);
+        try {
+            analisis.Lexer lexer = new analisis.Lexer(new java.io.StringReader(codigo));
+            java_cup.runtime.Symbol tok;
+            while ((tok = lexer.next_token()).sym != analisis.sym.EOF) {
+                String tokenName = analisis.sym.terminalNames[tok.sym];
+                String tokenValue = tok.value != null ? tok.value.toString() : "";
+                int linea = tok.left;
+                int columna = tok.right;
+                if (tokenName.equals("ERROR")) {
+                    tablaErrores.add(new ErrorInfo("Léxico", tokenValue, linea, columna));
+                } else {
+                    tablaTokens.add(new TokenInfo(tokenValue, tokenName, linea, columna));
+                }
             }
+
+            // Mostrar tabla de tokens en el área de resultados
+            resultado.append("=== Tabla de Tokens ===\n");
+            resultado.append(String.format("%-4s %-20s %-15s %-6s %-7s\n", "#", "Lexema", "Tipo", "Línea", "Columna"));
+            for (int i = 0; i < tablaTokens.size(); i++) {
+                TokenInfo t = tablaTokens.get(i);
+                resultado.append(String.format("%-4d %-20s %-15s %-6d %-7d\n", i + 1, t.lexema, t.tipo, t.linea, t.columna));
+            }
+
+            // Mostrar tabla de errores léxicos en el área de resultados
+            resultado.append("\n=== Tabla de Errores Léxicos ===\n");
+            resultado.append(String.format("%-4s %-10s %-40s %-6s %-7s\n", "#", "Tipo", "Descripción", "Línea", "Columna"));
+            for (int i = 0; i < tablaErrores.size(); i++) {
+                ErrorInfo e = tablaErrores.get(i);
+                resultado.append(String.format("%-4d %-10s %-40s %-6d %-7d\n", i + 1, e.tipo, e.descripcion, e.linea, e.columna));
+            }
+
+            if (tablaErrores.isEmpty()) {
+                resultado.append("\nNo se encontraron errores léxicos.\n");
+            }
+
+        } catch (Exception e) {
+            resultado.append("❌ Error: ").append(e.getMessage()).append("\n");
         }
 
-        // Mostrar tabla de tokens
-        resultado.append("--- Reporte de Tabla de Tokens ---\n");
-        for (String token : tablaTokens) resultado.append(token).append("\n");
-
-        // Mostrar errores léxicos
-        if (!erroresLex.isEmpty()) {
-            resultado.append("\n--- Reporte de Errores Léxicos ---\n");
-            for (String err : erroresLex) resultado.append(err).append("\n");
-        } else {
-            resultado.append("\nNo se encontraron errores léxicos.\n");
-        }
-
-        // Ahora análisis sintáctico
-        analisis.Lexer lexer2 = new analisis.Lexer(new java.io.StringReader(codigo));
-        analisis.parser p = new analisis.parser(lexer2);
-        Object res = p.parse().value;
-
-        resultado.append("\n✔ Análisis sintáctico exitoso\n");
-
-    } catch (Exception e) {
-        resultado.append("Error: ").append(e.getMessage()).append("\n");
-    }
-
-    txtResultado.setText(resultado.toString());
+        txtResultado.setText(resultado.toString());
     }//GEN-LAST:event_AnalizarActionPerformed
 
     private void AbrirArchivoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_AbrirArchivoActionPerformed
@@ -229,6 +263,40 @@ public class CompiladorELIUI extends javax.swing.JFrame {
         }
     }
     }//GEN-LAST:event_GuardarActionPerformed
+
+    private void btnReportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReportesActionPerformed
+        // Reporte de errores léxicos en tabla:
+    try (PrintWriter pw = new PrintWriter("reporte_errores.txt")) {
+        pw.println("+----+--------+----------------------------------------------+-------+--------+");
+        pw.println("| #  | Tipo   | Descripción                                 | Línea | Colum  |");
+        pw.println("+----+--------+----------------------------------------------+-------+--------+");
+        int num = 1;
+        for (ErrorInfo err : tablaErrores) {
+            pw.printf("| %-2d | %-6s | %-44s | %-5d | %-6d |\n",
+                  num++, err.tipo, err.descripcion, err.linea, err.columna);
+        }
+        pw.println("+----+--------+----------------------------------------------+-------+--------+");
+    } catch (Exception ex) {
+        txtResultado.append("\nError al generar reporte de errores: " + ex.getMessage() + "\n");
+    }
+
+    // Reporte de tokens en tabla:
+    try (PrintWriter pw = new PrintWriter("reporte_tokens.txt")) {
+        pw.println("+----+----------------------+-------------+-------+--------+");
+        pw.println("| #  | Lexema               | Tipo        | Línea | Colum  |");
+        pw.println("+----+----------------------+-------------+-------+--------+");
+        int num = 1;
+        for (TokenInfo t : tablaTokens) {
+            pw.printf("| %-2d | %-20s | %-11s | %-5d | %-6d |\n",
+                  num++, t.lexema, t.tipo, t.linea, t.columna);
+        }
+        pw.println("+----+----------------------+-------------+-------+--------+");
+    } catch (Exception ex) {
+        txtResultado.append("\nError al generar reporte de tokens: " + ex.getMessage() + "\n");
+    }
+
+    txtResultado.append("\nReportes 'reporte_errores.txt' y 'reporte_tokens.txt' generados en el proyecto.\n");
+    }//GEN-LAST:event_btnReportesActionPerformed
 
     /**
      * @param args the command line arguments
@@ -269,6 +337,7 @@ public class CompiladorELIUI extends javax.swing.JFrame {
     private javax.swing.JButton Analizar;
     private javax.swing.JButton Guardar;
     private javax.swing.JButton Nuevo;
+    private javax.swing.JButton btnReportes;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JScrollPane jScrollPane1;
