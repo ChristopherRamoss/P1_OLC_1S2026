@@ -265,37 +265,75 @@ public static class ErrorInfo {
     }//GEN-LAST:event_GuardarActionPerformed
 
     private void btnReportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReportesActionPerformed
-        // Reporte de errores léxicos en tabla:
-    try (PrintWriter pw = new PrintWriter("reporte_errores.txt")) {
-        pw.println("+----+--------+----------------------------------------------+-------+--------+");
-        pw.println("| #  | Tipo   | Descripción                                 | Línea | Colum  |");
-        pw.println("+----+--------+----------------------------------------------+-------+--------+");
+    // Reporte de errores léxicos en HTML
+    try (PrintWriter pw = new PrintWriter("reporte_errores.html")) {
+        pw.println("<html><head><title>Reporte de Errores Léxicos</title></head><body>");
+        pw.println("<h2>Tabla de Errores Léxicos</h2>");
+        pw.println("<table border='1' cellpadding='5'><tr><th>#</th><th>Tipo</th><th>Descripción</th><th>Línea</th><th>Columna</th></tr>");
         int num = 1;
         for (ErrorInfo err : tablaErrores) {
-            pw.printf("| %-2d | %-6s | %-44s | %-5d | %-6d |\n",
-                  num++, err.tipo, err.descripcion, err.linea, err.columna);
+            pw.printf("<tr><td>%d</td><td>%s</td><td>%s</td><td>%d</td><td>%d</td></tr>\n",
+                      num++, err.tipo, err.descripcion, err.linea, err.columna);
         }
-        pw.println("+----+--------+----------------------------------------------+-------+--------+");
+        pw.println("</table>");
+        pw.println("</body></html>");
     } catch (Exception ex) {
-        txtResultado.append("\nError al generar reporte de errores: " + ex.getMessage() + "\n");
+        txtResultado.append("\nError al generar reporte de errores HTML: " + ex.getMessage() + "\n");
     }
 
-    // Reporte de tokens en tabla:
-    try (PrintWriter pw = new PrintWriter("reporte_tokens.txt")) {
-        pw.println("+----+----------------------+-------------+-------+--------+");
-        pw.println("| #  | Lexema               | Tipo        | Línea | Colum  |");
-        pw.println("+----+----------------------+-------------+-------+--------+");
+    // Reporte de tokens en HTML
+    try (PrintWriter pw = new PrintWriter("reporte_tokens.html")) {
+        pw.println("<html><head><title>Reporte de Tokens</title></head><body>");
+        pw.println("<h2>Tabla de Tokens</h2>");
+        pw.println("<table border='1' cellpadding='5'><tr><th>#</th><th>Lexema</th><th>Tipo</th><th>Línea</th><th>Columna</th></tr>");
         int num = 1;
         for (TokenInfo t : tablaTokens) {
-            pw.printf("| %-2d | %-20s | %-11s | %-5d | %-6d |\n",
-                  num++, t.lexema, t.tipo, t.linea, t.columna);
+            pw.printf("<tr><td>%d</td><td>%s</td><td>%s</td><td>%d</td><td>%d</td></tr>\n",
+                      num++, t.lexema, t.tipo, t.linea, t.columna);
         }
-        pw.println("+----+----------------------+-------------+-------+--------+");
+        pw.println("</table>");
+        pw.println("</body></html>");
     } catch (Exception ex) {
-        txtResultado.append("\nError al generar reporte de tokens: " + ex.getMessage() + "\n");
+        txtResultado.append("\nError al generar reporte de tokens HTML: " + ex.getMessage() + "\n");
     }
 
-    txtResultado.append("\nReportes 'reporte_errores.txt' y 'reporte_tokens.txt' generados en el proyecto.\n");
+    // Reporte de errores léxicos en Graphviz (.dot)
+    try (PrintWriter pw = new PrintWriter("reporte_errores.dot")) {
+        pw.println("digraph Errores {");
+        for (int i = 0; i < tablaErrores.size(); i++) {
+            ErrorInfo e = tablaErrores.get(i);
+            pw.printf("error%d [label=\"Tipo: %s\\nDesc: %s\\nLínea: %d\\nColumna: %d\"];\n", 
+                i+1, e.tipo, e.descripcion.replace("\"", "\\\""), e.linea, e.columna);
+            if (i > 0)
+                pw.printf("error%d -> error%d;\n", i, i+1);
+        }
+        pw.println("}");
+    } catch (Exception ex) {
+        txtResultado.append("\nError al generar reporte de errores DOT: " + ex.getMessage() + "\n");
+    }
+
+    // Reporte de tokens en Graphviz (.dot)
+    try (PrintWriter pw = new PrintWriter("reporte_tokens.dot")) {
+        pw.println("digraph Tokens {");
+        for (int i = 0; i < tablaTokens.size(); i++) {
+            TokenInfo t = tablaTokens.get(i);
+            pw.printf("token%d [label=\"Lexema: %s\\nTipo: %s\\nLínea: %d\\nColumna: %d\"];\n", 
+                i+1, t.lexema.replace("\"", "\\\""), t.tipo, t.linea, t.columna);
+            if (i > 0)
+                pw.printf("token%d -> token%d;\n", i, i+1);
+        }
+        pw.println("}");
+    } catch (Exception ex) {
+        txtResultado.append("\nError al generar reporte de tokens DOT: " + ex.getMessage() + "\n");
+    }
+
+    // Notificación
+    txtResultado.append("\nReportes visuales generados:\n" +
+        "- reporte_tokens.html\n" +
+        "- reporte_errores.html\n" +
+        "- reporte_tokens.dot\n" +
+        "- reporte_errores.dot\n" +
+        "Puedes abrir los archivos HTML en el navegador y los .dot en Graphviz/visualizador online.\n");
     }//GEN-LAST:event_btnReportesActionPerformed
 
     /**
