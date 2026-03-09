@@ -1,9 +1,30 @@
 
-RUTA:   C:\Users\kellt\OneDrive\Escritorio\P1_OLC_1S2026\P1_OLC_1S2026_202200057\src>
+RUTA:   cd C:\Users\kellt\OneDrive\Escritorio\P1_OLC_1S2026\P1_OLC_1S2026_202200057
+C:\Users\kellt\OneDrive\Escritorio\P1_OLC_1S2026\P1_OLC_1S2026_202200057\src\analisis\Lexer.jflex
 
 
-CUP     : java -jar C:\java-cup.jar -parser parser -symbols sym analisis\parser.cup
-JFLEX   : java -jar C:\jflex-full-1.9.1.jar analisis\Lexer.jflex
+CUP     java -jar C:\java-cup.jar -parser parser -symbols sym analisis\parser.cup
+JFLEX   java -jar C:\jflex-full-1.9.1.jar analisis\Lexer.jflex
 
 
-RUTA: C:\Users\kellt\OneDrive\Documentos\NetBeansProjects\P1_OLC_1S2026_202200057\src>
+
+
+
+
+
+
+
+database universidad {
+    store at "universidad.json"
+}
+
+table estudiantes {
+    id: int;
+    nombre: string;
+    edad: int;
+}
+
+read estudiantes {
+    fields: nombre, edad;
+    filter: edad > 20;
+};

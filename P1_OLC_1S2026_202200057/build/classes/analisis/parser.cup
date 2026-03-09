@@ -1,32 +1,309 @@
 package analisis;
 
 import java_cup.runtime.Symbol;
+import java.util.*;
 
-terminal DATABASE, TABLE, INT, STRING;
-terminal LLAVE_A, LLAVE_C, DOS_PUNTOS, PUNTO_COMA;
-terminal ID, NUM;
+/* ============================================================================
+ * TERMINALES (Tokens del Lexer)
+ * ============================================================================ */
+
+terminal DATABASE, USE, TABLE, STORE, AT, READ, FIELDS, FILTER;
+terminal ADD, UPDATE, SET, CLEAR, EXPORT;
+terminal INT, FLOAT, BOOL, STRING, ARRAY, OBJECT;
+terminal NULL, TRUE, FALSE;
+terminal IGUAL, NO_IGUAL, MAYOR, MENOR, MAYOR_IGUAL, MENOR_IGUAL;
+terminal AND, OR, NOT;
+terminal LLAVE_A, LLAVE_C, PAREN_A, PAREN_C, CORCHETE_A, CORCHETE_C;
+terminal DOS_PUNTOS, PUNTO_COMA, COMA, ASIGNACION, ASTERISCO;
+terminal String ID, CADENA;
+terminal Integer NUM_INT;
+terminal Float NUM_FLOAT;
 terminal ERROR;
 
-non terminal inicio, database, tablas, tabla, campos, campo, tipo;
+/* ============================================================================
+ * NO TERMINALES (Producciones de la gramática)
+ * ============================================================================ */
 
-start with inicio;
+non terminal Object programa;
+non terminal List lista_sentencias;
+non terminal Object sentencia;
+non terminal Object defin_base_datos;
+non terminal Object uso_base_datos;
+non terminal Object defin_tabla;
+non terminal List lista_campos;
+non terminal Object campo;
+non terminal String tipo_dato;
+non terminal Object sentencia_read;
+non terminal List seleccion_campos;
+non terminal List lista_nombres_campos;
+non terminal Object expresion_filtro;
+non terminal Object expresion_relacional;
+non terminal Object sentencia_add;
+non terminal Object sentencia_update;
+non terminal List clausula_set;
+non terminal List lista_asignaciones;
+non terminal Object asignacion;
+non terminal Object sentencia_clear;
+non terminal Object sentencia_export;
+non terminal Object valor;
+non terminal List valores_arreglo;
 
-inicio ::= database ;
+/* ============================================================================
+ * PRECEDENCIA DE OPERADORES
+ * ============================================================================ */
 
-database ::= DATABASE tablas ;
+precedence left OR;
+precedence left AND;
+precedence left NOT;
+precedence left IGUAL, NO_IGUAL, MAYOR, MENOR, MAYOR_IGUAL, MENOR_IGUAL;
 
-tablas ::= tabla tablas
-          | tabla
-          ;
+start with programa;
 
-tabla ::= TABLE ID LLAVE_A campos LLAVE_C ;
+/* ============================================================================
+ * REGLAS DE PRODUCCIÓN
+ * ============================================================================ */
 
-campos ::= campo campos
-          | campo
-          ;
+/* PROGRAMA: lista de sentencias */
+programa ::= lista_sentencias:lst
+             {: RESULT = lst; :}
+           ;
 
-campo ::= ID DOS_PUNTOS tipo PUNTO_COMA ;
+/* LISTA DE SENTENCIAS */
+lista_sentencias ::= sentencia:sent
+                     {: List<Object> lista = new ArrayList<>();
+                        lista.add(sent);
+                        RESULT = lista;
+                     :}
+                  | lista_sentencias:lst sentencia:sent
+                     {: lst.add(sent);
+                        RESULT = lst;
+                     :}
+                  ;
 
-tipo ::= INT
-        | STRING
+/* SENTENCIAS INDIVIDUALES */
+sentencia ::= defin_base_datos:d
+              {: RESULT = d; :}
+            | uso_base_datos:u
+              {: RESULT = u; :}
+            | defin_tabla:t
+              {: RESULT = t; :}
+            | sentencia_read:r
+              {: RESULT = r; :}
+            | sentencia_add:a
+              {: RESULT = a; :}
+            | sentencia_update:u
+              {: RESULT = u; :}
+            | sentencia_clear:c
+              {: RESULT = c; :}
+            | sentencia_export:e
+              {: RESULT = e; :}
+            ;
+
+/* ============================================================================
+ * DEFINICIÓN DE BASE DE DATOS
+ * ============================================================================ */
+
+defin_base_datos ::= DATABASE ID:nombre LLAVE_A STORE AT CADENA:ruta LLAVE_C
+                     {: RESULT = new DefBD(nombre, ruta); :}
+                   ;
+
+/* ============================================================================
+ * USO DE BASE DE DATOS
+ * ============================================================================ */
+
+uso_base_datos ::= USE ID:nombre PUNTO_COMA
+                   {: RESULT = new UsoBD(nombre); :}
+                 ;
+
+/* ============================================================================
+ * DEFINICIÓN DE TABLA
+ * ============================================================================ */
+
+defin_tabla ::= TABLE ID:nombre LLAVE_A lista_campos:campos LLAVE_C
+                {: RESULT = new DefTabla(nombre, campos); :}
+              ;
+
+/* LISTA DE CAMPOS */
+lista_campos ::= campo:c
+                 {: List<Object> lista = new ArrayList<>();
+                    lista.add(c);
+                    RESULT = lista;
+                 :}
+               | lista_campos:lst campo:c
+                 {: lst.add(c);
+                    RESULT = lst;
+                 :}
+               ;
+
+/* CAMPO DE TABLA */
+campo ::= ID:nombre DOS_PUNTOS tipo_dato:tipo PUNTO_COMA
+          {: RESULT = new Campo(nombre, tipo); :}
         ;
+
+/* TIPO DE DATO */
+tipo_dato ::= INT
+              {: RESULT = "int"; :}
+            | FLOAT
+              {: RESULT = "float"; :}
+            | BOOL
+              {: RESULT = "bool"; :}
+            | STRING
+              {: RESULT = "string"; :}
+            | ARRAY
+              {: RESULT = "array"; :}
+            | OBJECT
+              {: RESULT = "object"; :}
+            ;
+
+/* ============================================================================
+ * SENTENCIA READ (CONSULTA)
+ * ============================================================================ */
+
+sentencia_read ::= READ ID:tabla LLAVE_A seleccion_campos:campos expresion_filtro:filtro LLAVE_C PUNTO_COMA
+                   {: RESULT = new Read(tabla, campos, filtro); :}
+                 | READ ID:tabla LLAVE_A seleccion_campos:campos LLAVE_C PUNTO_COMA
+                   {: RESULT = new Read(tabla, campos, null); :}
+                 ;
+
+/* SELECCIÓN DE CAMPOS */
+seleccion_campos ::= FIELDS DOS_PUNTOS lista_nombres_campos:nombres PUNTO_COMA
+                     {: RESULT = nombres; :}
+                   | FIELDS DOS_PUNTOS ASTERISCO PUNTO_COMA
+                     {: List<String> todos = new ArrayList<>();
+                        todos.add("*");
+                        RESULT = todos;
+                     :}
+                   ;
+
+/* LISTA DE NOMBRES DE CAMPOS */
+lista_nombres_campos ::= ID:nombre
+                         {: List<String> lista = new ArrayList<>();
+                            lista.add(nombre);
+                            RESULT = lista;
+                         :}
+                       | lista_nombres_campos:lst COMA ID:nombre
+                         {: lst.add(nombre);
+                            RESULT = lst;
+                         :}
+                       ;
+
+/* ============================================================================
+ * EXPRESIÓN DE FILTRO
+ * ============================================================================ */
+
+expresion_filtro ::= FILTER DOS_PUNTOS expresion_relacional:expr PUNTO_COMA
+                     {: RESULT = expr; :}
+                   ;
+
+/* EXPRESIÓN RELACIONAL */
+expresion_relacional ::= ID:campo IGUAL valor:val
+                         {: RESULT = new FiltroRel(campo, "==", val); :}
+                       | ID:campo NO_IGUAL valor:val
+                         {: RESULT = new FiltroRel(campo, "!=", val); :}
+                       | ID:campo MAYOR valor:val
+                         {: RESULT = new FiltroRel(campo, ">", val); :}
+                       | ID:campo MENOR valor:val
+                         {: RESULT = new FiltroRel(campo, "<", val); :}
+                       | ID:campo MAYOR_IGUAL valor:val
+                         {: RESULT = new FiltroRel(campo, ">=", val); :}
+                       | ID:campo MENOR_IGUAL valor:val
+                         {: RESULT = new FiltroRel(campo, "<=", val); :}
+                       | PAREN_A expresion_relacional:expr PAREN_C
+                         {: RESULT = expr; :}
+                       | expresion_relacional:izq AND expresion_relacional:der
+                         {: RESULT = new FiltroLog(izq, "&&", der); :}
+                       | expresion_relacional:izq OR expresion_relacional:der
+                         {: RESULT = new FiltroLog(izq, "||", der); :}
+                       | NOT expresion_relacional:expr
+                         {: RESULT = new FiltroNot(expr); :}
+                       ;
+
+/* ============================================================================
+ * SENTENCIA ADD (INSERCIÓN)
+ * ============================================================================ */
+
+sentencia_add ::= ADD ID:tabla LLAVE_A clausula_set:asignaciones LLAVE_C PUNTO_COMA
+                  {: RESULT = new Add(tabla, asignaciones); :}
+                ;
+
+/* ============================================================================
+ * SENTENCIA UPDATE (ACTUALIZACIÓN)
+ * ============================================================================ */
+
+sentencia_update ::= UPDATE ID:tabla LLAVE_A clausula_set:asignaciones expresion_filtro:filtro LLAVE_C PUNTO_COMA
+                     {: RESULT = new Update(tabla, asignaciones, filtro); :}
+                   | UPDATE ID:tabla LLAVE_A clausula_set:asignaciones LLAVE_C PUNTO_COMA
+                     {: RESULT = new Update(tabla, asignaciones, null); :}
+                   ;
+
+/* CLÁUSULA SET */
+clausula_set ::= SET DOS_PUNTOS lista_asignaciones:asign
+                 {: RESULT = asign; :}
+               ;
+
+/* LISTA DE ASIGNACIONES */
+lista_asignaciones ::= asignacion:a
+                       {: List<Object> lista = new ArrayList<>();
+                          lista.add(a);
+                          RESULT = lista;
+                       :}
+                     | lista_asignaciones:lst COMA asignacion:a
+                       {: lst.add(a);
+                          RESULT = lst;
+                       :}
+                     ;
+
+/* ASIGNACIÓN INDIVIDUAL */
+asignacion ::= ID:campo ASIGNACION valor:val
+               {: RESULT = new Asignacion(campo, val); :}
+             ;
+
+/* ============================================================================
+ * SENTENCIA CLEAR (LIMPIEZA)
+ * ============================================================================ */
+
+sentencia_clear ::= CLEAR ID:tabla PUNTO_COMA
+                    {: RESULT = new Clear(tabla); :}
+                  ;
+
+/* ============================================================================
+ * SENTENCIA EXPORT (EXPORTACIÓN)
+ * ============================================================================ */
+
+sentencia_export ::= EXPORT CADENA:nombre_archivo PUNTO_COMA
+                     {: RESULT = new Export(nombre_archivo); :}
+                   ;
+
+/* ============================================================================
+ * VALORES
+ * ============================================================================ */
+
+valor ::= NUM_INT:val
+          {: RESULT = val; :}
+        | NUM_FLOAT:val
+          {: RESULT = val; :}
+        | CADENA:val
+          {: RESULT = val; :}
+        | TRUE
+          {: RESULT = true; :}
+        | FALSE
+          {: RESULT = false; :}
+        | NULL
+          {: RESULT = null; :}
+        | CORCHETE_A valores_arreglo:valores CORCHETE_C
+          {: RESULT = valores; :}
+        ;
+
+/* VALORES EN ARREGLO */
+valores_arreglo ::= valor:v
+                    {: List<Object> lista = new ArrayList<>();
+                       lista.add(v);
+                       RESULT = lista;
+                    :}
+                  | valores_arreglo:lst COMA valor:v
+                    {: lst.add(v);
+                       RESULT = lst;
+                    :}
+                  | /* epsilon */
+                    {: RESULT = new ArrayList<Object>(); :}
+                  ;
