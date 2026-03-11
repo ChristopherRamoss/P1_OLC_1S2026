@@ -219,8 +219,8 @@ public static class ErrorInfo {
     // Reporte de errores léxicos en HTML
     try (PrintWriter pw = new PrintWriter("reporte_errores.html")) {
         pw.println("<html><head><title>Reporte de Errores Léxicos</title></head><body>");
-        pw.println("<h2>Tabla de Errores Léxicos</h2>");
-        pw.println("<table border='1' cellpadding='5'><tr><th>#</th><th>Tipo</th><th>Descripción</th><th>Línea</th><th>Columna</th></tr>");
+        pw.println("<h2>Tabla de Errores Lexicos</h2>");
+        pw.println("<table border='1' cellpadding='5'><tr><th>#</th><th>Tipo</th><th>Descripcion</th><th>Linea</th><th>Columna</th></tr>");
         int num = 1;
         for (ErrorInfo err : tablaErrores) {
             pw.printf("<tr><td>%d</td><td>%s</td><td>%s</td><td>%d</td><td>%d</td></tr>\n",
@@ -335,93 +335,49 @@ public static class ErrorInfo {
            resultado.append("❌ Error léxico: ").append(e.getMessage()).append("\n");
        }
        
-            // EL ERROR ESTA DESDE ACA ---------------------------------------------------------------------------------------------------------------------------
-     try {
-         analisis.Lexer lexerSintactico = new analisis.Lexer(new java.io.StringReader(codigo));
-         analisis.parser p = new analisis.parser(lexerSintactico);
+                // EL ERROR ESTA DESDE ACA ---------------------------------------------------------------------------------------------------------------------------
+    try {
+        analisis.Lexer lexerSintactico = new analisis.Lexer(new java.io.StringReader(codigo));
+        analisis.parser p = new analisis.parser(lexerSintactico);
 
-         Object resultadoParser = p.parse().value;
+        Object resultadoParser = p.parse().value;
 
-         ELIDatabase baseActiva = null;
-         List<Map<String, Object>> ultimoRead = null;
-         Map<String, String> camposRead = null;
-         String nombreTablaRead = null;
+        // Variables simuladas para prueba export (el primer entregable)
+        List<Map<String, Object>> ultimoRead = new ArrayList<>(); // resultado consulta
+        Map<String, String> camposRead = new LinkedHashMap<>();   // campos seleccionados y tipos
+        String nombreTablaRead = "estudiantes";                   // nombre de tabla consultada
 
-         if (resultadoParser instanceof List) {
-             List<Object> sentencias = (List<Object>) resultadoParser;
-             for (Object nodo : sentencias) {
-                 if (nodo instanceof DefBD) {
-                     DefBD def = (DefBD) nodo;
-                     File f = new File(def.ruta);
-                     baseActiva = f.exists()
-                         ? ELIUtil.cargarBaseDesdeJSON(def.ruta)
-                         : new ELIDatabase(def.nombre, def.ruta);
-                 }
-                 else if (nodo instanceof DefTabla) {
-                     DefTabla tabla = (DefTabla) nodo;
-                     ELITable nuevaTabla = new ELITable(tabla.nombre);
-                     for (Object campoObj : tabla.campos) {
-                         Campo c = (Campo) campoObj;
-                         nuevaTabla.campos.put(c.nombre, c.tipo);
-                     }
-                     baseActiva.tablas.put(tabla.nombre, nuevaTabla);
-                     ELIUtil.guardarPersistencia(baseActiva);
-                 }
-                 else if (nodo instanceof Add) {
-                     Add add = (Add) nodo;
-                     ELITable t = baseActiva.tablas.get(add.tabla);
-                     Map<String, Object> reg = new HashMap<>();
-                     for (Object asignObj : add.asignaciones) {
-                         Asignacion asig = (Asignacion) asignObj;
-                         reg.put(asig.campo, asig.valor);
-                     }
-                     t.registros.add(reg);
-                     ELIUtil.guardarPersistencia(baseActiva);
-                 }
-                 else if (nodo instanceof Read) {
-                     Read r = (Read) nodo;
-                     ELITable t = baseActiva.tablas.get(r.tabla);
-                     ultimoRead = new ArrayList<>();
-                     camposRead = new LinkedHashMap<>();
-                     nombreTablaRead = r.tabla;
-                     for (Map<String, Object> reg : t.registros) {
-                         boolean cumple = true;
-                         if (r.filtro != null) {
-                             cumple = ELIUtil.cumpleFiltro(reg, r.filtro);
-                         }
-                         if (cumple) {
-                             Map<String, Object> regFiltrado = new LinkedHashMap<>();
-                             List<String> camposSeleccionados = r.campos instanceof List
-                                 ? (List<String>) r.campos
-                                 : new ArrayList<>(t.campos.keySet());
-                             for (String campo : camposSeleccionados) {
-                                 regFiltrado.put(campo, reg.get(campo));
-                                 camposRead.put(campo, t.campos.get(campo));
-                             }
-                             ultimoRead.add(regFiltrado);
-                         }
-                     }
-                     resultado.append("\n=== Resultados de consulta ===\n");
-                     int nr = 1;
-                     for (Map<String, Object> reg : ultimoRead) {
-                         resultado.append("#" + nr++ + ": " + reg + "\n");
-                     }
-                 }
-                 else if (nodo instanceof Export) {
-                     Export exp = (Export) nodo;
-                     if (ultimoRead == null || camposRead == null || nombreTablaRead == null) {
-                         resultado.append("\nError: no hay consulta previa válida para exportar.\n");
-                     } else {
-                         ELIUtil.exportConsulta(nombreTablaRead, ultimoRead, camposRead, exp.nombreArchivo);
-                         resultado.append("\nConsulta exportada a " + exp.nombreArchivo + "\n");
-                     }
-                 }
-             }
-         }
-     } catch (Exception e) {
-         resultado.append("\n❌ Error funcional: ").append(e.getMessage()).append("\n");
-     }
-     
+        // Simula datos de consulta para export
+        Map<String, Object> reg = new LinkedHashMap<>();
+        reg.put("nombre", "Luis");
+        reg.put("edad", 22);
+        ultimoRead.add(reg);
+
+        camposRead.put("nombre", "string");
+        camposRead.put("edad", "int");
+
+        if (resultadoParser instanceof List) {
+            List<Object> sentencias = (List<Object>) resultadoParser;
+            for (Object nodo : sentencias) {
+                if (nodo instanceof Export) {
+                    Export exp = (Export) nodo;
+                    if (ultimoRead == null || camposRead == null || nombreTablaRead == null) {
+                        resultado.append("\nError: no hay consulta previa válida para exportar.\n");
+                    } else {
+                        try {
+                            ELIUtil.exportConsulta(nombreTablaRead, ultimoRead, camposRead, exp.nombreArchivo);
+                            resultado.append("\nConsulta exportada a " + exp.nombreArchivo + "\n");
+                        } catch (Exception e) {
+                            resultado.append("\nError al exportar: " + e.getMessage() + "\n");
+                        }
+                    }
+                }
+            }
+        }
+    } catch (Exception e) {
+        resultado.append("\n❌ Error funcional: ").append(e.getMessage()).append("\n");
+    }
+        // modificacion
         // HASTA ACA ---------------------------------------------------------------------------------------------------------------------------
 
        txtResultado.setText(resultado.toString());

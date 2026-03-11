@@ -35,50 +35,82 @@ public class ELIUtil {
     }
 
     public static void guardarPersistencia(ELIDatabase db) throws Exception {
-        JSONObject obj = new JSONObject();
-        obj.put("database", db.nombre);
-        JSONObject tablasObj = new JSONObject();
+        StringBuilder json = new StringBuilder();
+        json.append("{\n");
+        json.append("  \"database\": \"" + db.nombre + "\",\n");
+        json.append("  \"tables\": {\n");
+        int tablaCount = 0;
         for (String tn : db.tablas.keySet()) {
             ELITable tabla = db.tablas.get(tn);
-            JSONObject tablaObj = new JSONObject();
-            JSONObject schema = new JSONObject();
-            for (String campo : tabla.campos.keySet())
-                schema.put(campo, tabla.campos.get(campo));
-            tablaObj.put("schema", schema);
-            JSONArray records = new JSONArray();
-            for (Map<String, Object> reg : tabla.registros) {
-                JSONObject regObj = new JSONObject();
-                for (String campo : reg.keySet())
-                    regObj.put(campo, reg.get(campo));
-                records.put(regObj);
+            json.append("    \"" + tn + "\": {\n");
+            json.append("      \"schema\": {\n");
+            int campoCount = 0;
+            for (String campo : tabla.campos.keySet()) {
+                json.append("        \"" + campo + "\": \"" + tabla.campos.get(campo) + "\"");
+                campoCount++;
+                json.append(campoCount < tabla.campos.size() ? ",\n" : "\n");
             }
-            tablaObj.put("records", records);
-            tablasObj.put(tn, tablaObj);
+            json.append("      },\n");
+            json.append("      \"records\": [\n");
+            int recCount = 0;
+            for (Map<String, Object> reg : tabla.registros) {
+                json.append("        {\n");
+                int campoRecCount = 0;
+                for (String campo : reg.keySet()) {
+                    json.append("          \"" + campo + "\": " + (reg.get(campo) instanceof String ? "\"" + reg.get(campo) + "\"" : reg.get(campo)));
+                    campoRecCount++;
+                    json.append(campoRecCount < reg.size() ? ",\n" : "\n");
+                }
+                json.append("        }");
+                recCount++;
+                json.append(recCount < tabla.registros.size() ? ",\n" : "\n");
+            }
+            json.append("      ]\n");
+            json.append("    }");
+            tablaCount++;
+            json.append(tablaCount < db.tablas.size() ? ",\n" : "\n");
         }
-        obj.put("tables", tablasObj);
+        json.append("  }\n");
+        json.append("}\n");
+
         try (PrintWriter pw = new PrintWriter(db.rutaArchivo)) {
-            pw.write(obj.toString(2));
+            pw.write(json.toString());
         }
     }
 
     public static void exportConsulta(String tabla, List<Map<String, Object>> resultado, Map<String, String> camposSeleccionados, String archivo) throws Exception {
-        JSONObject obj = new JSONObject();
-        obj.put("table", tabla);
-        JSONObject fieldsObj = new JSONObject();
-        for (String campo : camposSeleccionados.keySet())
-            fieldsObj.put(campo, camposSeleccionados.get(campo));
-        obj.put("fields", fieldsObj);
-        JSONArray records = new JSONArray();
-        for (Map<String, Object> reg : resultado) {
-            JSONObject regObj = new JSONObject();
-            for (String campo : camposSeleccionados.keySet())
-                if (reg.containsKey(campo))
-                    regObj.put(campo, reg.get(campo));
-            records.put(regObj);
+        StringBuilder json = new StringBuilder();
+        json.append("{\n");
+        json.append("  \"table\": \"" + tabla + "\",\n");
+        json.append("  \"fields\": {\n");
+        int campoCount = 0;
+        for (String campo : camposSeleccionados.keySet()) {
+            json.append("    \"" + campo + "\": \"" + camposSeleccionados.get(campo) + "\"");
+            campoCount++;
+            json.append(campoCount < camposSeleccionados.size() ? ",\n" : "\n");
         }
-        obj.put("records", records);
+        json.append("  },\n");
+        json.append("  \"records\": [\n");
+        int recCount = 0;
+        for (Map<String, Object> reg : resultado) {
+            json.append("    {\n");
+            int campoRecCount = 0;
+            for (String campo : camposSeleccionados.keySet()) {
+                if (reg.containsKey(campo)) {
+                    json.append("      \"" + campo + "\": " +
+                        (reg.get(campo) instanceof String ? "\"" + reg.get(campo) + "\"" : reg.get(campo)));
+                    campoRecCount++;
+                    json.append(campoRecCount < camposSeleccionados.size() ? ",\n" : "\n");
+                }
+            }
+            json.append("    }");
+            recCount++;
+            json.append(recCount < resultado.size() ? ",\n" : "\n");
+        }
+        json.append("  ]\n");
+        json.append("}\n");
         try (PrintWriter pw = new PrintWriter(archivo)) {
-            pw.write(obj.toString(2));
+            pw.write(json.toString());
         }
     }
     
@@ -132,5 +164,5 @@ public class ELIUtil {
     }
     // Si no es un filtro reconocible
     return true;
-}
+    }
 }

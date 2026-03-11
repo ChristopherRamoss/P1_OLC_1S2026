@@ -1,5 +1,6 @@
 package p1_olc_1s2026_202200057;
 
+import analisis.sym;
 import analisis.*;
 import java.io.*;
 import java.util.*;

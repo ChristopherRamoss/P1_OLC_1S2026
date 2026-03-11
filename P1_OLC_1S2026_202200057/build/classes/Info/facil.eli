@@ -51,5 +51,6 @@ read clientes {
 };
 
 export "clientes_activos.json";
+export "archivo.json";
 
 clear clientes;
