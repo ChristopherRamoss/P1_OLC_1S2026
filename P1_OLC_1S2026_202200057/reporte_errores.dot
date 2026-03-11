@@ -1,3 +1,9 @@
 digraph Errores {
-error1 [label="Tipo: Léxico\nDesc: Caracter ilegal: $\nLínea: 6\nColumna: 10"];
+error1 [label="Tipo: Léxico\nDesc: Caracter ilegal: $\nLínea: 54\nColumna: 0"];
+error2 [label="Tipo: Léxico\nDesc: Caracter ilegal: $\nLínea: 54\nColumna: 1"];
+error1 -> error2;
+error3 [label="Tipo: Léxico\nDesc: Caracter ilegal: $\nLínea: 58\nColumna: 22"];
+error2 -> error3;
+error4 [label="Tipo: Léxico\nDesc: Caracter ilegal: '\nLínea: 63\nColumna: 20"];
+error3 -> error4;
 }
