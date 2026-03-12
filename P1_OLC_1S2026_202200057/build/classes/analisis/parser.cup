@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.ArrayList;
 
 /* ============================================================================
- * TERMINALES (Tokens del Lexer)
+ * TERMINALES 
  * ============================================================================ */
 
 terminal DATABASE, USE, TABLE, STORE, AT, READ, FIELDS, FILTER;

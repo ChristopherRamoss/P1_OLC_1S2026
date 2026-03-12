@@ -206,13 +206,19 @@ public static class ErrorInfo {
         int ret = chooser.showSaveDialog(this);
         if (ret == JFileChooser.APPROVE_OPTION) {
             File file = chooser.getSelectedFile();
+
+            // Verificar si el nombre ya termina en .eli
+            if (!file.getName().toLowerCase().endsWith(".eli")) {
+                file = new File(file.getAbsolutePath() + ".eli");
+            }
+
             try (PrintWriter pw = new PrintWriter(new FileWriter(file))) {
-                 pw.write(txtCodigo.getText());
-                 txtResultado.setText("Archivo guardado correctamente.");
-        } catch (Exception ex) {
-            txtResultado.setText("Error al guardar archivo: " + ex.getMessage());
+                pw.write(txtCodigo.getText());
+                txtResultado.setText("Archivo guardado correctamente en: " + file.getName());
+            } catch (Exception ex) {
+                txtResultado.setText("Error al guardar archivo: " + ex.getMessage());
+            }
         }
-    }
     }//GEN-LAST:event_GuardarActionPerformed
 
     private void btnReportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReportesActionPerformed
