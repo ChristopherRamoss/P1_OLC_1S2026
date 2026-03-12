@@ -2,9 +2,11 @@ package analisis;
 
 import java_cup.runtime.Symbol;
 import java.util.*;
+import java.util.List;
+import java.util.ArrayList;
 
 /* ============================================================================
- * TERMINALES (Tokens del Lexer)
+ * TERMINALES 
  * ============================================================================ */
 
 terminal DATABASE, USE, TABLE, STORE, AT, READ, FIELDS, FILTER;

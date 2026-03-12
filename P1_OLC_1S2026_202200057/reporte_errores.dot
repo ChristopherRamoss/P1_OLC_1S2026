@@ -1,3 +1,2 @@
 digraph Errores {
-error1 [label="Tipo: Léxico\nDesc: Caracter ilegal: $\nLínea: 6\nColumna: 10"];
 }

@@ -1,5 +1,6 @@
 package p1_olc_1s2026_202200057;
 
+import analisis.sym;
 import analisis.*;
 import java.io.*;
 import java.util.*;
@@ -7,6 +8,14 @@ import java_cup.runtime.Symbol;
 
 public class P1_OLC_1S2026_202200057 {
 
+ELIDatabase baseActiva = null;
+String nombreBaseActiva = null;
+String rutaPersistencia = null;
+List<Map<String, Object>> ultimoRead = null;
+Map<String, String> camposRead = null;
+String nombreTablaRead = null;
+    
+    
     static class TablaSimbolos {
         private Map<String, Map<String, Object>> simbolos = new LinkedHashMap<>();
         
@@ -145,41 +154,114 @@ public class P1_OLC_1S2026_202200057 {
         System.out.println("└─ Total de tokens: " + tokenCount + "\n");
     }
     
-    private static void analizarSintactico(String codigo) throws Exception {
-        Lexer lexer = new Lexer(new StringReader(codigo));
-        parser p = new parser(lexer);
-        
-        try {
-            Object resultado = p.parse().value;
-            
-            if (resultado instanceof List) {
-                List<Object> sentencias = (List<Object>) resultado;
-                
-                System.out.println("\n┌─ ÁRBOL SINTÁCTICO ABSTRACTO (AST):");
-                System.out.println("│");
-                
-                TablaSimbolos tablaSimbolos = new TablaSimbolos();
-                
-                for (int i = 0; i < sentencias.size(); i++) {
-                    Object sentencia = sentencias.get(i);
-                    System.out.println("│  Sentencia #" + (i + 1) + ":");
-                    mostrarAST(sentencia, tablaSimbolos, "│    ");
+private static void analizarSintactico(String codigo) throws Exception {
+    try {
+        analisis.Lexer lexer = new analisis.Lexer(new java.io.StringReader(codigo));
+        analisis.parser p = new analisis.parser(lexer);
+
+        Object resultado = p.parse().value;
+
+        ELIDatabase baseActiva = null;
+        List<Map<String, Object>> ultimoRead = null;
+        Map<String, String> camposRead = null;
+        String nombreTablaRead = null;
+
+        if (resultado instanceof List) {
+            List<Object> sentencias = (List<Object>) resultado;
+            for (Object nodo : sentencias) {
+
+                if (nodo instanceof DefBD) {
+                    DefBD def = (DefBD) nodo;
+                    File f = new File(def.ruta);
+                    baseActiva = f.exists()
+                        ? ELIUtil.cargarBaseDesdeJSON(def.ruta)
+                        : new ELIDatabase(def.nombre, def.ruta);
                 }
-                
-                System.out.println("│");
-                System.out.println("└─ Total de sentencias: " + sentencias.size());
-                
-                tablaSimbolos.mostrar();
+
+                else if (nodo instanceof DefTabla) {
+                    DefTabla tabla = (DefTabla) nodo;
+                    ELITable nuevaTabla = new ELITable(tabla.nombre);
+                    for (Object campoObj : tabla.campos) {
+                        Campo c = (Campo) campoObj;
+                        nuevaTabla.campos.put(c.nombre, c.tipo);
+                    }
+                    baseActiva.tablas.put(tabla.nombre, nuevaTabla);
+                    try {
+                        ELIUtil.guardarPersistencia(baseActiva);
+                    } catch (Exception e) {
+                        System.out.println("Error de persistencia: " + e.getMessage());
+                    }
+                }
+
+                else if (nodo instanceof Add) {
+                    Add add = (Add) nodo;
+                    ELITable t = baseActiva.tablas.get(add.tabla);
+                    Map<String, Object> reg = new HashMap<>();
+                    for (Object asignObj : add.asignaciones) {
+                        Asignacion asig = (Asignacion) asignObj;
+                        reg.put(asig.campo, asig.valor);
+                    }
+                    t.registros.add(reg);
+                    try {
+                        ELIUtil.guardarPersistencia(baseActiva);
+                    } catch (Exception e) {
+                        System.out.println("Error de persistencia: " + e.getMessage());
+                    }
+                }
+
+                else if (nodo instanceof Read) {
+                    Read r = (Read) nodo;
+                    ELITable t = baseActiva.tablas.get(r.tabla);
+                    ultimoRead = new ArrayList<>();
+                    camposRead = new LinkedHashMap<>();
+                    nombreTablaRead = r.tabla;
+                    for (Map<String, Object> reg : t.registros) {
+                        // Si tienes un método cumpleFiltro, úsalo aquí
+                        boolean cumple = true; // Por defecto true si no hay filtro
+                        if (r.filtro != null) {
+                            cumple = ELIUtil.cumpleFiltro(reg, r.filtro);
+                        }
+                        if (cumple) {
+                            Map<String, Object> regFiltrado = new LinkedHashMap<>();
+                            List<String> camposSeleccionados = r.campos instanceof List
+                                ? (List<String>) r.campos
+                                : new ArrayList<>(t.campos.keySet());
+                            for (String campo : camposSeleccionados) {
+                                regFiltrado.put(campo, reg.get(campo));
+                                camposRead.put(campo, t.campos.get(campo));
+                            }
+                            ultimoRead.add(regFiltrado);
+                        }
+                    }
+                    System.out.println("\n=== Resultados de consulta ===");
+                    int nr = 1;
+                    for (Map<String, Object> reg : ultimoRead) {
+                        System.out.println("#" + nr++ + ": " + reg);
+                    }
+                }
+
+                else if (nodo instanceof Export) {
+                    Export exp = (Export) nodo;
+                    if (ultimoRead == null || camposRead == null || nombreTablaRead == null) {
+                        System.out.println("Error: no hay consulta previa válida para exportar.");
+                    } else {
+                        try {
+                            ELIUtil.exportConsulta(nombreTablaRead, ultimoRead, camposRead, exp.nombreArchivo);
+                            System.out.println("Consulta exportada a " + exp.nombreArchivo);
+                        } catch (Exception e) {
+                            System.out.println("Error al exportar: " + e.getMessage());
+                        }
+                    }
+                }
+
             }
-            
-            System.out.println("\n✔ Análisis sintáctico EXITOSO");
-            
-        } catch (Exception e) {
-            System.out.println("\n❌ Error sintáctico:");
-            System.out.println("   " + e.getMessage());
-            throw e;
         }
+    } catch (Exception e) {
+        System.out.println("Error sintáctico o funcional: " + e.getMessage());
     }
+}
+    //modificacion
+    //modificacion
     
     private static void mostrarAST(Object nodo, TablaSimbolos ts, String prefijo) {
         if (nodo instanceof DefBD) {
@@ -244,4 +326,35 @@ public class P1_OLC_1S2026_202200057 {
             System.out.println(prefijo + "├─ " + nodo.getClass().getSimpleName() + ": " + nodo);
         }
     }
+    
+    public static ELIDatabase cargarBaseDesdeJSON(String ruta) throws Exception {
+    StringBuilder sb = new StringBuilder();
+    try (BufferedReader br = new BufferedReader(new FileReader(ruta))) {
+        String linea;
+        while ((linea = br.readLine()) != null) sb.append(linea);
+    }
+    org.json.JSONObject obj = new org.json.JSONObject(sb.toString());
+    String nombre = obj.getString("database");
+    ELIDatabase db = new ELIDatabase(nombre, ruta);
+    org.json.JSONObject tablasObj = obj.getJSONObject("tables");
+    for (String tablaNombre : tablasObj.keySet()) {
+        org.json.JSONObject tablaJSON = tablasObj.getJSONObject(tablaNombre);
+        ELITable tabla = new ELITable(tablaNombre);
+        // cargar campos (schema)
+        org.json.JSONObject schema = tablaJSON.getJSONObject("schema");
+        for (String campo : schema.keySet()) {
+            tabla.campos.put(campo, schema.getString(campo));
+        }
+        // cargar registros
+        org.json.JSONArray records = tablaJSON.getJSONArray("records");
+        for (int i = 0; i < records.length(); i++) {
+            org.json.JSONObject rec = records.getJSONObject(i);
+            Map<String, Object> reg = new HashMap<>();
+            for (String campo : rec.keySet()) reg.put(campo, rec.get(campo));
+            tabla.registros.add(reg);
+        }
+        db.tablas.put(tablaNombre, tabla);
+    }
+    return db;
+}
 }

@@ -6,19 +6,28 @@
             <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/Read.java</file>
             <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/FiltroNot.java</file>
             <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/Asignacion.java</file>
+            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/Info/facil.eli</file>
+            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/Info/dificil.eli</file>
             <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/parser.cup</file>
-            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/Clear.java</file>
-            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/Info/comandos.txt</file>
             <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/Export.java</file>
             <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/DefBD.java</file>
-            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/Update.java</file>
             <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/Lexer.java</file>
             <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/NodosSintacticos.java</file>
-            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/FiltroLog.java</file>
-            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/UsoBD.java</file>
+            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/ELIUtil.java</file>
             <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/Add.java</file>
-            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/p1_olc_1s2026_202200057/P1_OLC_1S2026_202200057.java</file>
+            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/ELITable.java</file>
+            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/sym.java</file>
+            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/CompiladorELIUI.java</file>
             <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/Campo.java</file>
+            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/Info/medio.eli</file>
+            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/Clear.java</file>
+            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/Info/comandos.txt</file>
+            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/Update.java</file>
+            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/FiltroLog.java</file>
+            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/ELIDatabase.java</file>
+            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/UsoBD.java</file>
+            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/p1_olc_1s2026_202200057/P1_OLC_1S2026_202200057.java</file>
+            <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/parser.java</file>
             <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/DefTabla.java</file>
             <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/FiltroRel.java</file>
             <file>file:/C:/Users/kellt/OneDrive/Escritorio/P1_OLC_1S2026/P1_OLC_1S2026_202200057/src/analisis/Lexer.jflex</file>

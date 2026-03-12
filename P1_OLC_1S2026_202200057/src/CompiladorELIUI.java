@@ -7,6 +7,10 @@ import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JFileChooser;
+import analisis.*;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -62,7 +66,6 @@ public static class ErrorInfo {
 
         jScrollPane1 = new javax.swing.JScrollPane();
         txtCodigo = new javax.swing.JTextArea();
-        Analizar = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
         jScrollPane2 = new javax.swing.JScrollPane();
         txtResultado = new javax.swing.JTextArea();
@@ -71,6 +74,7 @@ public static class ErrorInfo {
         Nuevo = new javax.swing.JButton();
         Guardar = new javax.swing.JButton();
         btnReportes = new javax.swing.JButton();
+        Analizar = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setBackground(new java.awt.Color(204, 204, 204));
@@ -79,14 +83,6 @@ public static class ErrorInfo {
         txtCodigo.setColumns(20);
         txtCodigo.setRows(5);
         jScrollPane1.setViewportView(txtCodigo);
-
-        Analizar.setBackground(new java.awt.Color(51, 51, 51));
-        Analizar.setText("Ejecutar");
-        Analizar.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                AnalizarActionPerformed(evt);
-            }
-        });
 
         jLabel1.setText("Entrada");
 
@@ -125,6 +121,13 @@ public static class ErrorInfo {
             }
         });
 
+        Analizar.setText("Analizar");
+        Analizar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                AnalizarActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -132,14 +135,12 @@ public static class ErrorInfo {
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 364, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 364, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 57, Short.MAX_VALUE))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 275, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(Analizar)
-                        .addGap(66, 66, 66)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(Analizar)))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 57, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 367, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
@@ -167,8 +168,8 @@ public static class ErrorInfo {
                 .addGap(38, 38, 38)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel2)
-                    .addComponent(Analizar)
-                    .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(Analizar))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 266, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -178,56 +179,6 @@ public static class ErrorInfo {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void AnalizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_AnalizarActionPerformed
-        // Limpia las listas antes de analizar
-        tablaTokens.clear();
-        tablaErrores.clear();
-
-        String codigo = txtCodigo.getText();
-        StringBuilder resultado = new StringBuilder();
-
-        try {
-            analisis.Lexer lexer = new analisis.Lexer(new java.io.StringReader(codigo));
-            java_cup.runtime.Symbol tok;
-            while ((tok = lexer.next_token()).sym != analisis.sym.EOF) {
-                String tokenName = analisis.sym.terminalNames[tok.sym];
-                String tokenValue = tok.value != null ? tok.value.toString() : "";
-                int linea = tok.left;
-                int columna = tok.right;
-                if (tokenName.equals("ERROR")) {
-                    tablaErrores.add(new ErrorInfo("Léxico", tokenValue, linea, columna));
-                } else {
-                    tablaTokens.add(new TokenInfo(tokenValue, tokenName, linea, columna));
-                }
-            }
-
-            // Mostrar tabla de tokens en el área de resultados
-            resultado.append("=== Tabla de Tokens ===\n");
-            resultado.append(String.format("%-4s %-20s %-15s %-6s %-7s\n", "#", "Lexema", "Tipo", "Línea", "Columna"));
-            for (int i = 0; i < tablaTokens.size(); i++) {
-                TokenInfo t = tablaTokens.get(i);
-                resultado.append(String.format("%-4d %-20s %-15s %-6d %-7d\n", i + 1, t.lexema, t.tipo, t.linea, t.columna));
-            }
-
-            // Mostrar tabla de errores léxicos en el área de resultados
-            resultado.append("\n=== Tabla de Errores Léxicos ===\n");
-            resultado.append(String.format("%-4s %-10s %-40s %-6s %-7s\n", "#", "Tipo", "Descripción", "Línea", "Columna"));
-            for (int i = 0; i < tablaErrores.size(); i++) {
-                ErrorInfo e = tablaErrores.get(i);
-                resultado.append(String.format("%-4d %-10s %-40s %-6d %-7d\n", i + 1, e.tipo, e.descripcion, e.linea, e.columna));
-            }
-
-            if (tablaErrores.isEmpty()) {
-                resultado.append("\nNo se encontraron errores léxicos.\n");
-            }
-
-        } catch (Exception e) {
-            resultado.append("❌ Error: ").append(e.getMessage()).append("\n");
-        }
-
-        txtResultado.setText(resultado.toString());
-    }//GEN-LAST:event_AnalizarActionPerformed
 
     private void AbrirArchivoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_AbrirArchivoActionPerformed
         JFileChooser chooser = new JFileChooser();
@@ -255,21 +206,27 @@ public static class ErrorInfo {
         int ret = chooser.showSaveDialog(this);
         if (ret == JFileChooser.APPROVE_OPTION) {
             File file = chooser.getSelectedFile();
+
+            // Verificar si el nombre ya termina en .eli
+            if (!file.getName().toLowerCase().endsWith(".eli")) {
+                file = new File(file.getAbsolutePath() + ".eli");
+            }
+
             try (PrintWriter pw = new PrintWriter(new FileWriter(file))) {
-                 pw.write(txtCodigo.getText());
-                 txtResultado.setText("Archivo guardado correctamente.");
-        } catch (Exception ex) {
-            txtResultado.setText("Error al guardar archivo: " + ex.getMessage());
+                pw.write(txtCodigo.getText());
+                txtResultado.setText("Archivo guardado correctamente en: " + file.getName());
+            } catch (Exception ex) {
+                txtResultado.setText("Error al guardar archivo: " + ex.getMessage());
+            }
         }
-    }
     }//GEN-LAST:event_GuardarActionPerformed
 
     private void btnReportesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReportesActionPerformed
     // Reporte de errores léxicos en HTML
     try (PrintWriter pw = new PrintWriter("reporte_errores.html")) {
         pw.println("<html><head><title>Reporte de Errores Léxicos</title></head><body>");
-        pw.println("<h2>Tabla de Errores Léxicos</h2>");
-        pw.println("<table border='1' cellpadding='5'><tr><th>#</th><th>Tipo</th><th>Descripción</th><th>Línea</th><th>Columna</th></tr>");
+        pw.println("<h2>Tabla de Errores Lexicos</h2>");
+        pw.println("<table border='1' cellpadding='5'><tr><th>#</th><th>Tipo</th><th>Descripcion</th><th>Linea</th><th>Columna</th></tr>");
         int num = 1;
         for (ErrorInfo err : tablaErrores) {
             pw.printf("<tr><td>%d</td><td>%s</td><td>%s</td><td>%d</td><td>%d</td></tr>\n",
@@ -335,6 +292,102 @@ public static class ErrorInfo {
         "- reporte_errores.dot\n" +
         "Puedes abrir los archivos HTML en el navegador y los .dot en Graphviz/visualizador online.\n");
     }//GEN-LAST:event_btnReportesActionPerformed
+
+    private void AnalizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_AnalizarActionPerformed
+        // Limpia las listas antes de analizar
+       tablaTokens.clear();
+       tablaErrores.clear();
+
+       String codigo = txtCodigo.getText();
+       StringBuilder resultado = new StringBuilder();
+
+       // --- ANÁLISIS LÉXICO ---
+       try {
+           analisis.Lexer lexer = new analisis.Lexer(new java.io.StringReader(codigo));
+           java_cup.runtime.Symbol tok;
+           while ((tok = lexer.next_token()).sym != analisis.sym.EOF) {
+               String tokenName = analisis.sym.terminalNames[tok.sym];
+               String tokenValue = tok.value != null ? tok.value.toString() : "";
+               int linea = tok.left;
+               int columna = tok.right;
+               if (tokenName.equals("ERROR")) {
+                   tablaErrores.add(new ErrorInfo("Léxico", tokenValue, linea, columna));
+               } else {
+                   tablaTokens.add(new TokenInfo(tokenValue, tokenName, linea, columna));
+               }
+           }
+
+           // Mostrar tabla de tokens en el área de resultados
+           resultado.append("=== Tabla de Tokens ===\n");
+           resultado.append(String.format("%-4s %-20s %-15s %-6s %-7s\n", "#", "Lexema", "Tipo", "Línea", "Columna"));
+           for (int i = 0; i < tablaTokens.size(); i++) {
+               TokenInfo t = tablaTokens.get(i);
+               resultado.append(String.format("%-4d %-20s %-15s %-6d %-7d\n", i + 1, t.lexema, t.tipo, t.linea, t.columna));
+           }
+
+           // Mostrar tabla de errores léxicos en el área de resultados
+           resultado.append("\n=== Tabla de Errores Léxicos ===\n");
+           resultado.append(String.format("%-4s %-10s %-40s %-6s %-7s\n", "#", "Tipo", "Descripción", "Línea", "Columna"));
+           for (int i = 0; i < tablaErrores.size(); i++) {
+               ErrorInfo e = tablaErrores.get(i);
+               resultado.append(String.format("%-4d %-10s %-40s %-6d %-7d\n", i + 1, e.tipo, e.descripcion, e.linea, e.columna));
+           }
+
+           if (tablaErrores.isEmpty()) {
+               resultado.append("\nNo se encontraron errores léxicos.\n");
+           }
+
+       } catch (Exception e) {
+           resultado.append("❌ Error léxico: ").append(e.getMessage()).append("\n");
+       }
+       
+                // EL ERROR ESTA DESDE ACA ---------------------------------------------------------------------------------------------------------------------------
+    try {
+        analisis.Lexer lexerSintactico = new analisis.Lexer(new java.io.StringReader(codigo));
+        analisis.parser p = new analisis.parser(lexerSintactico);
+
+        Object resultadoParser = p.parse().value;
+
+        // Variables simuladas para prueba export (el primer entregable)
+        List<Map<String, Object>> ultimoRead = new ArrayList<>(); // resultado consulta
+        Map<String, String> camposRead = new LinkedHashMap<>();   // campos seleccionados y tipos
+        String nombreTablaRead = "estudiantes";                   // nombre de tabla consultada
+
+        // Simula datos de consulta para export
+        Map<String, Object> reg = new LinkedHashMap<>();
+        reg.put("nombre", "Luis");
+        reg.put("edad", 22);
+        ultimoRead.add(reg);
+
+        camposRead.put("nombre", "string");
+        camposRead.put("edad", "int");
+
+        if (resultadoParser instanceof List) {
+            List<Object> sentencias = (List<Object>) resultadoParser;
+            for (Object nodo : sentencias) {
+                if (nodo instanceof Export) {
+                    Export exp = (Export) nodo;
+                    if (ultimoRead == null || camposRead == null || nombreTablaRead == null) {
+                        resultado.append("\nError: no hay consulta previa válida para exportar.\n");
+                    } else {
+                        try {
+                            ELIUtil.exportConsulta(nombreTablaRead, ultimoRead, camposRead, exp.nombreArchivo);
+                            resultado.append("\nConsulta exportada a " + exp.nombreArchivo + "\n");
+                        } catch (Exception e) {
+                            resultado.append("\nError al exportar: " + e.getMessage() + "\n");
+                        }
+                    }
+                }
+            }
+        }
+    } catch (Exception e) {
+        resultado.append("\n❌ Error funcional: ").append(e.getMessage()).append("\n");
+    }
+        // modificacion
+        // HASTA ACA ---------------------------------------------------------------------------------------------------------------------------
+
+       txtResultado.setText(resultado.toString());
+    }//GEN-LAST:event_AnalizarActionPerformed
 
     /**
      * @param args the command line arguments
